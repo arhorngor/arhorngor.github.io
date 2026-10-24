@@ -1,4 +1,5 @@
 window.ARHORNGOR_COURSES=[
+{name:'龍潭高爾夫俱樂部',holes:18,city:'桃園市',pars:[4,4,3,5,4,4,3,5,4,4,4,3,4,5,4,3,4,5],parSource:'scorecard',parSourceNote:'2026-10-25使用者提供Lung Tan Golf Club實體球卡；前後九各Par36，合計72。獨立於明台國際（龍潭），不替換既有球局。'},
 {name:'無場地',holes:18,city:''},
 {name:'美麗華（官方四區）',routeOf:'美麗華',holes:36,city:'新北市',sections:['北區','東區','南區','西區'],pars:[4,5,3,4,4,5,3,4,4,4,3,4,5,4,4,3,5,4,4,3,5,4,4,3,4,4,5,4,4,5,4,3,4,4,3,5],parSource:'official',parSourceNote:'2026-10-17核對官網球場介紹，依官網北／東／南／西順序建立新索引；每區各36桿。此索引不代表舊A/B/C/D與實體球道的對應，既有球局不遷移。',parSourceUrl:'https://www.miramargolf.com/About/CourseIntro?id=13&dian_id=1&css=CourseIntro13'},
 {name:'美麗華（西／南）',routeOf:'美麗華',holes:18,city:'新北市',sections:['西區','南區'],pars:[4,4,5,4,3,4,4,3,5,4,3,5,4,4,3,4,4,5],parSource:'scorecard',parSourceNote:'使用者提供計分卡，卡面日期2026/10/15；西、南各36桿。僅核對這兩區，未推定與舊A/B/C/D占位名稱的對應。'},
