@@ -321,3 +321,18 @@ test('every wedge in the bag supports distance, short-chip scoring and distance 
  }
  for(const club of ['9I','4H','3W','PT','罰'])assert.equal(C.wedge(club),false);
 });
+
+test('Taoyuan scorecard Par6 and all ordered section pairs preserve actual 72/73/74 and beginner targets',()=>{
+ const expected=[[6,4,3,4,4,5,3,4,4],[3,4,4,4,5,5,3,4,4],[4,3,5,4,4,4,5,4,3]];
+ for(let a=0;a<3;a++)for(let b=0;b<3;b++)for(const mode of ['standard','bogey']){
+  const e=env();e.run('courses.js');const course=e.context.ARHORNGOR_COURSES.find(c=>c.name==='桃園');
+  assert.deepEqual(Array.from(course.pars),expected.flat());
+  e.document.querySelector=()=>({value:mode});e.run('app.js');e.run('new-round-v2.js');vm.runInContext("showStart(ARHORNGOR_COURSES.find(c=>c.name==='桃園'))",e.context);
+  e.nodes.firstSection.value=String(a);e.nodes.secondSection.value=String(b);vm.runInContext('updateBogeyGoal();beginRound()',e.context);
+  const base=72+(a===0?1:0)+(b===0?1:0),r=e.S.active().round;
+  assert.match(e.nodes.bogeyGoal.textContent,new RegExp('新手 Par '+(base+18)));
+  assert.deepEqual(Array.from(r.roundSlots,s=>s.par),[...expected[a],...expected[b]]);
+  for(const s of r.roundSlots){s.status='completed';s.shots=[...Array(s.par-1)].map(()=>({club:'9I'})).concat([{club:'PT'},{club:'PT'}]);}
+  const t=C.stats(r,mode);assert.equal(t.score,base+18);assert.equal(t.targetPar,base+(mode==='bogey'?18:0));assert.equal(t.relative,mode==='bogey'?0:18);
+ }
+});
