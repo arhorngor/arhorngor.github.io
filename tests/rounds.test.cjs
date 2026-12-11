@@ -359,3 +359,12 @@ test('swing trend skips unlabeled, later and conflict rounds',()=>{
  const cur=entry('cur','09','newGood'),prev=entry('old','08','oldBad'),empty=entry('empty','07',null),later=entry('later','10','newGood'),conflict={...entry('conf','06','oldGood'),importConflict:true};
  assert.deepEqual(Array.from(sw.recent(cur,[cur,prev,empty,later,conflict]),x=>x.entry.id),['old','cur']);assert.match(sw.analysisHTML(empty,[empty]),/尚無動作標記/);
 });
+
+
+test('round summary stays in footer and never overlays swing tags',()=>{
+ const e=env();e.S.create(meta());for(const f of ['round-v2.js','round-actions.js','caddies.js'])e.run(f);
+ vm.runInContext('initRound();addClub("1W");addClub("3W");addClub("PW");',e.context);
+ const html=e.nodes.app.innerHTML;assert.match(html,/<section class="record"[^>]*>[\s\S]*data-swing="0"[\s\S]*<\/section><footer class="bottom">[\s\S]*id="summary"[\s\S]*<\/footer>/);
+ assert.doesNotMatch(html,/id="summary"[^>]*position\s*:\s*fixed/);
+ const css=fs.readFileSync(path.join(root,'round.css'),'utf8');assert.match(css,/grid-template-columns:44px minmax\(0,1fr\) 92px/);assert.match(css,/\.swing-tag\{height:44px/);
+});

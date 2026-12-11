@@ -34,7 +34,7 @@ function beginRound(){
     if(previous&&!confirm('目前有未完成球局。開始新局後，原局會保留在「歷史與暫存球局」，可隨時接續。確定開始？'))return;
     if(!localStorage.getItem(RoundStore.KEY)&&(localStorage.getItem('arhorngor-active-round')||localStorage.getItem('arhorngor-history')))RoundStore.download(RoundStore.backup());
     RoundStore.create({scoringMode:document.querySelector('input[name="scoringMode"]:checked')?.value||'standard',course:selected.name,courseHoles:selected.holes,...route,pars:selected.pars||null,parSource:selected.parSource||null,sections:selected.sections||null});
-    window.ArhorngorAnalytics?.track('round_started');location.href='round.html?v=31';
+    window.ArhorngorAnalytics?.track('round_started');location.href='round.html?v=32';
   }catch(e){alert(e.message);}
 }
-try{const qs=new URLSearchParams(location.search);if(qs.get('continue')==='1'&&RoundStore.active())location.replace('round.html?v=31');else showCourses();}catch(e){APP.textContent=e.message;const a=document.createElement('a');a.href='data.html';a.textContent=' 前往備份／還原';APP.appendChild(a);}
+try{const qs=new URLSearchParams(location.search);if(qs.get('continue')==='1'&&RoundStore.active())location.replace('round.html?v=32');else showCourses();}catch(e){APP.textContent=e.message;const a=document.createElement('a');a.href='data.html';a.textContent=' 前往備份／還原';APP.appendChild(a);}
