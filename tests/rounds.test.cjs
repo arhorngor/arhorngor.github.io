@@ -15,7 +15,7 @@ function env(initial={},mode='active',shared){
  const document={body:{...element(),dataset:{mode}},getElementById(id){return nodes[id]||(nodes[id]=element())},createElement:element,querySelectorAll(){return []}};
  const context=vm.createContext({console,localStorage,document,Date,JSON,Math,crypto:require('node:crypto').webcrypto,Blob,URL,URLSearchParams,Image:function(){},setTimeout(){return 1},clearTimeout(){},location:{search:'',href:'',replace(x){this.href=x}},alert(){},confirm(){return true},addEventListener(){}});context.window=context;context.globalThis=context;
  function run(file){return vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});}
- run('round-core.js');run('round-store.js');run('scoring-view.js');
+ run('round-core.js');run('round-store.js');run('swing-transition.js');run('scoring-view.js');
  return {S:context.RoundStore,C:context.RoundCore,localStorage,nodes,document,context,run};
 }
 const meta=(extra={})=>({course:'Test',courseHoles:18,startHole:1,pars:Array(18).fill(4),...extra});
@@ -335,4 +335,27 @@ test('Taoyuan scorecard Par6 and all ordered section pairs preserve actual 72/73
   for(const s of r.roundSlots){s.status='completed';s.shots=[...Array(s.par-1)].map(()=>({club:'9I'})).concat([{club:'PT'},{club:'PT'}]);}
   const t=C.stats(r,mode);assert.equal(t.score,base+18);assert.equal(t.targetPar,base+(mode==='bogey'?18:0));assert.equal(t.relative,mode==='bogey'?0:18);
  }
+});
+
+test('swing annotation preserves completion, score, and persistence',()=>{
+ const e=env();e.S.create(meta());for(const f of ['round-v2.js','round-actions.js','caddies.js'])e.run(f);
+ vm.runInContext('initRound();addClub("1W");save(true);render()',e.context);
+ const before=e.S.active().round.roundSlots[0];assert.match(e.nodes.app.innerHTML,/data-swing="0"/);
+ vm.runInContext('setShotTransition(0,"newGood")',e.context);
+ let after=e.S.active().round.roundSlots[0];assert.equal(after.shots[0].swingTransition,'newGood');assert.equal(after.status,'completed');assert.equal(after.completedAt,before.completedAt);assert.equal(e.C.stats(e.S.active().round).score,1);
+ vm.runInContext('setShotTransition(0,"oldBad");setShotTransition(0,null)',e.context);
+ after=e.S.active().round.roundSlots[0];assert.equal(after.shots[0].swingTransition,undefined);assert.equal(after.completedAt,before.completedAt);
+});
+test('swing counts exclude penalties and OK; preserve history and scoring modes',()=>{
+ const e=env(),a=e.S.create(meta({scoringMode:'bogey'})),r=fill(a.round,0,[{club:'1W',swingTransition:'newGood'},{club:'罰',penalty:'OB 前方補球',swingTransition:'oldBad'},{club:'3W',swingTransition:'newBad'},{club:'PW',swingTransition:'oldGood'},{club:'PT',putt:'3y',swingTransition:'oldBad'},{club:'PT',putt:'OK',swingTransition:'newGood'}]);
+ fill(r,1,[{club:'9I'},{club:'8I',swingTransition:'invalid'}],4,'in_progress');e.S.update(a.id,r);
+ const sw=e.context.RoundSwing,s=sw.summarize(r);assert.equal(s.eligible,6);assert.equal(s.marked,4);assert.equal(s.unmarked,2);assert.equal(s.excluded,2);assert.deepEqual([s.newGood,s.newBad,s.oldGood,s.oldBad],[1,1,1,1]);assert.equal(sw.pct(0,0),'—');
+ const before=e.localStorage.dump();e.run('analysis-v2.js');assert.match(e.nodes.app.innerHTML,/已標記 4\/6 桿/);e.context.location.search='?basis=standard';e.run('analysis-v2.js');assert.match(e.nodes.app.innerHTML,/已標記 4\/6 桿/);assert.deepEqual(e.localStorage.dump(),before);
+ e.S.finish(a.id,r);e.document.body.dataset.mode='history';e.run('report-v2.js');assert.match(e.nodes.app.innerHTML,/新動作・好/);e.run('analysis-v2.js');assert.match(e.nodes.app.innerHTML,/已標記 4\/6 桿/);
+});
+test('swing trend skips unlabeled, later and conflict rounds',()=>{
+ const e=env(),sw=e.context.RoundSwing;
+ function entry(id,day,k){const r=C.create(meta());r.id=id;r.createdAt='2026-12-'+day+'T00:00:00Z';r.status='finished';fill(r,0,[{club:'1W',...(k?{swingTransition:k}:{})}]);return {id,round:r};}
+ const cur=entry('cur','09','newGood'),prev=entry('old','08','oldBad'),empty=entry('empty','07',null),later=entry('later','10','newGood'),conflict={...entry('conf','06','oldGood'),importConflict:true};
+ assert.deepEqual(Array.from(sw.recent(cur,[cur,prev,empty,later,conflict]),x=>x.entry.id),['old','cur']);assert.match(sw.analysisHTML(empty,[empty]),/尚無動作標記/);
 });
