@@ -368,3 +368,17 @@ test('round summary stays in footer and never overlays swing tags',()=>{
  assert.doesNotMatch(html,/id="summary"[^>]*position\s*:\s*fixed/);
  const css=fs.readFileSync(path.join(root,'round.css'),'utf8');assert.match(css,/grid-template-columns:44px minmax\(0,1fr\) 92px/);assert.match(css,/\.swing-tag\{height:44px/);
 });
+test('mental recovery counts only physical shots across holes and keeps swing tags',()=>{
+ const e=env();e.S.create(meta());
+ for(const f of ['round-v2.js','round-actions.js','mental.js'])e.run(f);
+ const html=vm.runInContext(`initRound();
+ round.mental={on:true,state:2,active:1,events:[{why:[0]}]};
+ recordStroke({club:'1W',swingTransition:'newBad'});save();
+ addShotPenalty(0,'OB 前方補球');save(true);
+ loadSlot(round.roundSlots[1].id);initRound();
+ recordStroke({club:'PT',putt:'OK'});recordStroke({club:'PT',putt:'1'});
+ round.mental.events[0].done=true;save();
+ Mental.report(S.active().round)`,e.context);
+ assert.match(html,/平均 2.0 桿恢復/);assert.match(html,/同組球友 × 1/);
+ assert.match(html,/分心<\/th><td>2<\/td><td>0%<\/td><td>—<\/td><td>100%<\/td><td>2/);
+});

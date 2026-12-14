@@ -4,3 +4,11 @@
 
 /* Swing Transition: adjacent optional control per physical stroke. */
 .shot-entry{display:inline-flex;flex:0 0 auto;align-items:center;gap:3px}.shot-entry .shot{margin:0;min-height:44px}.swing-tag{height:44px;min-width:44px;padding:0 5px;border-radius:7px;border:1px dashed #9cb4c4;background:#fff;color:#31556d;font-size:10px;font-weight:850;white-space:nowrap}.swing-tag.swing-newGood,.swing-choices .swing-newGood{background:#e4f4eb;color:#17643f;border:1px solid #94c9ac}.swing-tag.swing-newBad,.swing-choices .swing-newBad{background:#fff1df;color:#92520f;border:1px solid #e4bb82}.swing-tag.swing-oldGood,.swing-choices .swing-oldGood{background:#e6eff8;color:#315d88;border:1px solid #abc1da}.swing-tag.swing-oldBad,.swing-choices .swing-oldBad{background:#fce9e9;color:#a33239;border:1px solid #e6a5a8}.swing-choices button[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:-3px}
+
+.round{grid-template-rows:112px minmax(0,1fr) 44px 54px 54px}
+@media(max-height:730px){.round{grid-template-rows:94px minmax(0,1fr) 44px 54px 48px}}
+.clubs{overflow-y:auto;grid-auto-rows:minmax(44px,1fr)}
+#mind{display:flex;gap:3px}
+#mind button{flex:1;background:#edf3f7;border-radius:9px;color:#31556d;font-size:12px;font-weight:800;padding:0}
+#mind button[aria-pressed=true]{background:var(--tone);color:white}
+#mind button:disabled{opacity:.48}
